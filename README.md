@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo_banner.svg" alt="QRAS - Quick Responsible Attendance Solution" width="720">
+  <img src="assets/wordmark.svg" alt="QRAS - Quick Responsible Attendance Solution" width="720">
 </p>
 
 <p align="center">
