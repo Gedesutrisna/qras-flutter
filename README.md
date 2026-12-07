@@ -15,6 +15,13 @@
 
 ---
 
+## Identitas Mahasiswa
+
+- **Nama:** `[I KOMANG GEDE SUTRISNA]`
+- **NIM:** `[2401020054]`
+- **Mata Kuliah:** Pemrograman Mobile (UAS)
+- **Aplikasi:** **QRAS — Quick Responsible Attendance Solution**
+
 ## Tentang
 
 **QRAS** (Quick Responsible Attendance Solution) adalah aplikasi Flutter untuk mencatat kehadiran pada kegiatan organisasi. Panitia membuat kegiatan dan menampilkan QR; peserta memilih namanya lalu memindai QR tersebut. Status kehadiran (**Hadir**, **Terlambat**, atau **ditolak**) ditentukan otomatis dari selisih waktu scan terhadap jam mulai kegiatan.
@@ -23,123 +30,83 @@ Aplikasi berjalan **offline (local-first)**: semua data disimpan di database SQL
 
 ## Fitur
 
-- **Data kegiatan**: nama, tanggal, jam mulai, dan kode rahasia (dibuat otomatis, bisa diedit).
-- **QR kegiatan**: ditampilkan dengan `qr_flutter`; isinya id kegiatan dan kode rahasia.
-- **Pemindai QR**: memakai `mobile_scanner`, langsung mencatat kehadiran peserta.
-- **Daftar hadir per kegiatan**: status tiap peserta (Hadir, Terlambat, Belum Hadir) beserta jam scan.
-- **Rekap kehadiran**: persentase kehadiran tiap peserta untuk semua kegiatan.
-- **Kelola peserta**: tambah dan hapus peserta.
-- **Ekspor CSV** daftar hadir (bonus).
+- **Data kegiatan (CRUD)**: tambah, lihat daftar, ubah, dan hapus kegiatan (nama, tanggal, jam mulai, kode rahasia otomatis yang bisa diedit).
+- **QR kegiatan**: ditampilkan dengan `qr_flutter`; isinya `{"id": <event_id>, "code": "<secret_code>"}`.
+- **Pemindai QR**: memakai `mobile_scanner`, langsung mencatat kehadiran peserta serta mencegah scan ganda.
+- **Daftar hadir per kegiatan**: status tiap peserta (Hadir, Terlambat, Belum Hadir) beserta jam scan dan ringkasan jumlah.
+- **Rekap kehadiran**: persentase kehadiran tiap peserta untuk semua kegiatan, diurutkan dari persentase tertinggi.
+- **Kelola peserta (CRUD)**: tambah, lihat, cari, ubah, dan hapus peserta dengan validasi anti-duplikat ID.
+- **Ekspor CSV (bonus)**: mengekspor daftar hadir kegiatan ke file `.csv` dan membagikannya via `share_plus`.
 
-## Aturan bisnis
+## Aturan Bisnis
 
-| Aturan                                 | Keterangan                                                                                  |
-| -------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Isi QR                                 | Berisi id kegiatan dan kode rahasia. Kode salah atau kegiatan tidak ditemukan: ditolak.     |
-| Scan sampai 10 menit setelah jam mulai | **Hadir** (scan sebelum jam mulai juga dihitung Hadir)                                      |
-| Lebih dari 10 sampai 30 menit          | **Terlambat**                                                                               |
-| Lebih dari 30 menit                    | **Ditolak**                                                                                 |
-| Satu peserta per kegiatan              | Hanya tercatat sekali; scan kedua ditolak.                                                  |
-| Persentase kehadiran                   | `(Hadir + Terlambat) / jumlah kegiatan x 100`, dibulatkan 1 angka desimal (contoh: `75,0%`) |
+Seluruh konstanta aturan bisnis dipusatkan pada [`lib/logic/attendance_rules.dart`](lib/logic/attendance_rules.dart):
 
-Batas 10:00 dan 30:00 bersifat inklusif dan dihitung sampai detik. Scan yang ditolak tidak disimpan sebagai kehadiran.
-
-### Contoh
-
-| Jam mulai | Jam scan                          | Hasil     |
-| --------- | --------------------------------- | --------- |
-| 09.00     | 09.10                             | Hadir     |
-| 09.00     | 09.11                             | Terlambat |
-| 09.00     | 09.31                             | Ditolak   |
-| 09.00     | Scan kedua oleh peserta yang sama | Ditolak   |
-
-2 Hadir dan 1 Terlambat dari 4 kegiatan menghasilkan **75,0%**.
-
-## Cara pakai
-
-**Panitia**
-
-1. Buka **Mode Panitia**, lalu buat kegiatan baru (nama, tanggal, jam mulai).
-2. Tambahkan peserta di menu **Peserta**.
-3. Buka kegiatan dan pilih **Tampilkan QR**. Peserta memindai QR ini.
-4. Lihat **Daftar Hadir** atau **Rekap**, lalu ekspor CSV bila perlu.
-
-**Peserta**
-
-1. Buka **Mode Peserta** dan pilih nama.
-2. Arahkan kamera ke QR kegiatan.
-3. Hasil (Hadir, Terlambat, atau alasan penolakan) langsung ditampilkan.
+| Aturan                                 | Keterangan                                                                                                                          |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Isi QR                                 | Berisi `id` kegiatan dan `code` rahasia. Format salah, kode salah, atau kegiatan tidak ditemukan → ditolak (`Kode QR tidak valid`). |
+| Scan sampai 10 menit setelah jam mulai | **Hadir** (scan sebelum jam mulai juga dihitung Hadir).                                                                             |
+| Lebih dari 10 sampai 30 menit          | **Terlambat**.                                                                                                                      |
+| Lebih dari 30 menit                    | **Ditolak** (`Waktu absen sudah ditutup`).                                                                                          |
+| Satu peserta per kegiatan              | Hanya tercatat sekali; scan kedua ditolak (`Kamu sudah tercatat`).                                                                  |
+| Persentase kehadiran                   | `(Hadir + Terlambat) / jumlah kegiatan × 100`, dibulatkan 1 angka desimal dengan koma (contoh: `75,0%`). Jika 0 kegiatan → `0,0%`.  |
 
 ## Teknologi
 
-- Flutter (Dart), Material 3
+- Flutter (Dart 3), Material 3
 - `qr_flutter` untuk menampilkan QR
 - `mobile_scanner` untuk memindai QR
 - `sqflite` untuk database SQLite lokal
-- `provider` / `flutter_riverpod` untuk state management
+- `provider` (`ChangeNotifier`) untuk state management
 - `intl`, `csv`, `share_plus`, `path_provider`, `google_fonts`
 
-## Struktur proyek
+## Struktur Folder
 
-```
+```text
 lib/
-  core/            # clock, formatter, app_theme, responsive
-  data/            # database helper dan repository
-  domain/          # model dan logika aturan bisnis murni
-  presentation/
-    screens/       # halaman aplikasi
-    widgets/       # komponen UI yang dipakai ulang
-test/              # unit test aturan bisnis dan widget test
-assets/            # logo
+  main.dart
+  models/        # EventModel, ParticipantModel, AttendanceModel, AttendanceStatus
+  logic/         # Aturan bisnis murni Dart (attendance_rules, attendance_validator, recap_calculator)
+  services/      # database_service (SQLite), attendance_service, csv_export_service
+  providers/     # QrasProvider (ChangeNotifier + Provider)
+  screens/       # 9 layar aplikasi
+  widgets/       # Komponen UI reusable (PastelCard, StatusPill, FloatingPillNav, StateViews, dll.)
+  theme/         # app_theme.dart (pastel bento theme)
+  utils/         # clock.dart, formatter.dart, responsive.dart
+test/            # Unit test aturan bisnis, round-trip model, dan widget test responsif
+docs/            # AUDIT.md, PENJELASAN_KODE.md, SKRIP_DEMO.md, screenshots/
+assets/          # Logo & ikon aplikasi QRAS
 ```
 
-## Menjalankan proyek
+## Cara Menjalankan
 
-Prasyarat: Flutter SDK terpasang, perangkat Android atau emulator dengan kamera.
+Prasyarat: Flutter SDK stable terbaru terpasang, perangkat Android atau emulator dengan kamera.
 
 ```bash
 # 1. Ambil dependensi
 flutter pub get
 
-# 2. Jalankan aplikasi
+# 2. Jalankan aplikasi di perangkat/emulator
 flutter run
 
-# 3. Analisis kode dan jalankan test
+# 3. Analisis kode & jalankan seluruh unit/widget test
 flutter analyze
 flutter test
+
+# 4. Build APK release
+flutter build apk --release
 ```
 
-Aplikasi meminta izin kamera saat pertama kali membuka pemindai QR.
+## Screenshot
 
-## Database
+Tampilan 5 layar utama aplikasi QRAS (*Pindai QR Kehadiran*, *Daftar Kegiatan*, *Beranda*, *Rekap Persentase*, dan *Kelola Peserta*):
 
-Data disimpan di database SQLite lokal melalui `sqflite`, pada direktori database aplikasi (`getDatabasesPath()`). Tabel utama:
+<p align="center">
+  <img src="docs/screenshots/preview_5_layar.jpg" alt="Screenshot 5 Layar Utama QRAS" width="840">
+</p>
 
-| Tabel          | Isi                                                                             |
-| -------------- | ------------------------------------------------------------------------------- |
-| `events`       | id, nama, tanggal, jam mulai, kode rahasia                                      |
-| `participants` | id, nama, id/NIM anggota                                                        |
-| `attendances`  | id, id kegiatan, id peserta, status, waktu scan (unik per kegiatan dan peserta) |
+## Dokumentasi Tambahan
 
-Untuk melihat isinya saat development, gunakan App Inspection di Android Studio atau DB Browser for SQLite pada file database yang diambil dari perangkat.
-
-## Pengujian
-
-Aturan bisnis diuji dengan unit test (status waktu, kode salah, scan ganda, dan perhitungan persentase). Jalankan dengan:
-
-```bash
-flutter test
-```
-
-## Logo
-
-Logo ada di folder [`assets/`](assets/):
-
-| File                    | Kegunaan                                                          |
-| ----------------------- | ----------------------------------------------------------------- |
-| `logo.svg` / `logo.png` | Ikon (lingkaran hitam dengan motif QR), cocok untuk ikon aplikasi |
-| `logo_banner.svg`       | Banner untuk README dan presentasi                                |
-
-## Di luar cakupan
-
-Backend dan sinkronisasi antarperangkat, autentikasi akun, QR yang berubah berkala, dan notifikasi.
+- [Audit Ketentuan UAS](docs/AUDIT.md)
+- [Penjelasan Kode & Persiapan Tanya Jawab](docs/PENJELASAN_KODE.md)
+- [Skrip Demo 3–5 Menit](docs/SKRIP_DEMO.md)
