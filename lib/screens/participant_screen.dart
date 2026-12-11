@@ -43,8 +43,11 @@ class _ParticipantScreenState extends State<ParticipantScreen> {
       ),
       builder: (sheetCtx) {
         final bottomInset = MediaQuery.viewInsetsOf(sheetCtx).bottom;
-        return SafeArea(
-          child: SingleChildScrollView(
+        return GestureDetector(
+          onTap: () => FocusScope.of(sheetCtx).unfocus(),
+          behavior: HitTestBehavior.translucent,
+          child: SafeArea(
+            child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(24, 24, 24, bottomInset + 24),
             child: Form(
               key: formKey,
@@ -156,6 +159,7 @@ class _ParticipantScreenState extends State<ParticipantScreen> {
               ),
             ),
           ),
+        ),
         );
       },
     );
@@ -215,8 +219,11 @@ class _ParticipantScreenState extends State<ParticipantScreen> {
           p.memberId.toLowerCase().contains(q);
     }).toList();
 
-    final content = SafeArea(
-      child: ListView(
+    final content = GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      behavior: HitTestBehavior.translucent,
+      child: SafeArea(
+        child: ListView(
         padding: Responsive.pagePadding(
           context,
           hasFloatingNav: widget.isEmbedded,
@@ -429,6 +436,7 @@ class _ParticipantScreenState extends State<ParticipantScreen> {
               ),
             ),
         ],
+      ),
       ),
     );
 

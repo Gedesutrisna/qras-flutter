@@ -150,10 +150,13 @@ class _EventFormScreenState extends State<EventFormScreen> {
     final isCompact = Responsive.isCompact(context);
     final textScale = Responsive.textScaleOf(context);
 
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        child: SingleChildScrollView(
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      behavior: HitTestBehavior.translucent,
+      child: Scaffold(
+        resizeToAvoidBottomInset: true,
+        body: SafeArea(
+          child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: Responsive.pagePadding(context),
           child: Form(
@@ -476,6 +479,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }
